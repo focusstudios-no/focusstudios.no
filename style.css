@@ -39,7 +39,7 @@ a.footer-logo:hover img {
   opacity: 0.8;
 }
 
-.toc-container a:hover .icons,
+.toc-container a:not(:where(.toc-controls *)):hover .icons,
 .toc-button:hover .icons {
   opacity: 1;
 }
@@ -443,7 +443,7 @@ table.resizable-columns td.column-resizing {
     overscroll-behavior-y: contain;
   }
   .toc-container ul { list-style: none; margin: 0; padding: 0; }
-  .toc-container ul li a, .settings-panel .toc-button {
+  .toc-container ul li a:not(:where(.toc-controls *)), .settings-panel .toc-button {
     align-items: center;
     background: transparent;
     border: 0;
@@ -463,10 +463,10 @@ table.resizable-columns td.column-resizing {
     width: 100%;
   }
   .toc-container .icons { flex: none; }
-  .toc-container ul li a:hover, .settings-panel .toc-button:hover { background: var(--grey2); }
-  .toc-container ul li a { color: var(--white); }
-  .toc-container ul li a .icons { fill: currentColor; }
-  .toc-container ul li a[aria-current="page"] { color: var(--color1); }
+  .toc-container ul li a:not(:where(.toc-controls *)):hover, .settings-panel .toc-button:hover { background: var(--grey2); }
+  .toc-container ul li a:not(:where(.toc-controls *)) { color: var(--white); }
+  .toc-container ul li a:not(:where(.toc-controls *)) .icons { fill: currentColor; }
+  .toc-container ul li a:not(:where(.toc-controls *))[aria-current="page"] { color: var(--color1); }
   .settings-panel .toc-button { color: var(--white); }
   .settings-panel .button-on, .settings-panel .button-on .icons { color: var(--color1); fill: var(--color1); }
   .settings-panel button:disabled { cursor: default; opacity: 0.5; }
