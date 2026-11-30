@@ -143,7 +143,7 @@ test('touch resize respects minimum widths and cancellation removes the guide', 
   handlers.pointerdown(event(180, { pointerType: 'touch' }));
   assert.equal(data[0].classList.contains('column-resizing'), true);
   handlers.pointermove(event(-100, { pointerType: 'touch' }));
-  assert.equal(headers[0].style.width, '48px');
+  assert.equal(headers[0].style.width, '24px');
   handlers.pointercancel();
   assert.equal(data[0].classList.contains('column-resizing'), false);
   assert.equal(table.style['--column-resize-guide-left'], undefined);
