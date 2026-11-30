@@ -4,7 +4,7 @@ const TABLE_COLUMN_WIDTHS_STORAGE_PREFIX = 'site.table-column-widths.v1:';
 
 function getTableColumnWidthsStorageKey(table) {
   const explicitKey = table.dataset.columnWidthsKey || table.id;
-  const pageKey = window.location.pathname.replace(/\/$/, '') || '/';
+  const pageKey = (window.location?.pathname || '/').replace(/\/$/, '') || '/';
   if (explicitKey) return `${TABLE_COLUMN_WIDTHS_STORAGE_PREFIX}${pageKey}:${explicitKey}`;
 
   const tables = [...document.querySelectorAll('table')];
@@ -15,11 +15,12 @@ function getTableColumnKey(header, index) {
   return header.dataset.columnKey
     || header.dataset.columnLabel
     || header.getAttribute?.('data-label')
-    || header.textContent.trim()
+    || String(header.textContent || '').trim()
     || `column-${index}`;
 }
 
 function readSavedTableColumnWidths(table) {
+  if (typeof localStorage === 'undefined') return {};
   try {
     const parsed = JSON.parse(localStorage.getItem(getTableColumnWidthsStorageKey(table)) || '{}');
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
@@ -29,6 +30,7 @@ function readSavedTableColumnWidths(table) {
 }
 
 function saveTableColumnWidths(table) {
+  if (typeof localStorage === 'undefined') return;
   const widths = {};
   [...table.querySelectorAll('thead th')].forEach((header, index) => {
     const width = Number(header.dataset.columnWidth);
@@ -43,6 +45,7 @@ function saveTableColumnWidths(table) {
 }
 
 function clearSavedTableColumnWidths(table, header = null) {
+  if (typeof localStorage === 'undefined') return;
   const key = getTableColumnWidthsStorageKey(table);
   if (!header) {
     try { localStorage.removeItem(key); } catch (_) {}
