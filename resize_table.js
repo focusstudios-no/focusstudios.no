@@ -14,7 +14,7 @@ function getTableColumnWidthsStorageKey(table) {
 function getTableColumnKey(header, index) {
   return header.dataset.columnKey
     || header.dataset.columnLabel
-    || header.getAttribute('data-label')
+    || header.getAttribute?.('data-label')
     || header.textContent.trim()
     || `column-${index}`;
 }
