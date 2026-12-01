@@ -3,10 +3,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
 
-test('main pages show a separate heading with their navigation icon', () => {
+test('section pages show a separate heading with their navigation icon', () => {
   const root = path.resolve(__dirname, '..', '..');
   for (const [file, heading, icon] of [
-    ['index.php', 'Home', 'home'],
     ['software.php', 'Software', 'display'],
     ['hardware.php', 'Hardware', 'player'],
     ['artists.php', 'Artists', 'band']

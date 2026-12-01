@@ -11,3 +11,14 @@ test('TOC marks only the current page', () => {
     assert.deepEqual(selected, expected === null ? [] : [expected], request);
   }
 });
+
+test('front page starts with its introduction rather than a Home heading', () => {
+  const root = path.join(__dirname, '..', '..');
+  const html = execFileSync('php', ['-r',
+    '$_SERVER["DOCUMENT_ROOT"] = $argv[1]; $_SERVER["REQUEST_URI"] = "/"; $_SERVER["SCRIPT_NAME"] = "/index.php"; require $argv[1] . "/index.php";',
+    root], { cwd: root, encoding: 'utf8' });
+
+  assert.match(html, /Focus Studios is a music and visuals establishment/);
+  assert.match(html, /<h1[^>]*>Focus Studios<\/h1>/);
+  assert.doesNotMatch(html, /<h1[^>]*>\s*Home\s*<\/h1>/i);
+});
