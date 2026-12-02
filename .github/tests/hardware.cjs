@@ -6,7 +6,7 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..', '..');
 
-test('Hardware displays an existing sprite icon beside each equipment item', () => {
+test('Hardware links each equipment item and its sprite icon to an external page', () => {
   const records = JSON.parse(fs.readFileSync(path.join(root, 'data', 'studio.json'), 'utf8')).hardware;
   const sprite = fs.readFileSync(path.join(root, 'icons.svg'), 'utf8');
   const result = spawnSync('php', [path.join(root, 'hardware.php')], { cwd: root, encoding: 'utf8' });
@@ -19,6 +19,8 @@ test('Hardware displays an existing sprite icon beside each equipment item', () 
   assert.equal(items.length, records.length);
 
   records.forEach((record, index) => {
+    assert.match(record.url, /^https:\/\//);
+    assert.ok(items[index].includes(`<a href="${record.url.replaceAll('&', '&amp;')}">`));
     assert.ok(items[index].includes(record.name.replaceAll('&', '&amp;')));
     assert.match(items[index], /<svg class="icons" aria-hidden="true">/);
     assert.ok(items[index].includes(`#${record.icon}"`));

@@ -27,9 +27,11 @@ try {
         throw new RuntimeException('Invalid software record.');
       }
     } elseif ($section === 'hardware') {
-      if (!is_array($item) || !isset($item['name'], $item['icon'])
+      if (!is_array($item) || !isset($item['name'], $item['icon'], $item['url'])
         || !is_string($item['name']) || trim($item['name']) === ''
-        || !is_string($item['icon']) || !preg_match('/^[a-z0-9_]+$/', $item['icon'])) {
+        || !is_string($item['icon']) || !preg_match('/^[a-z0-9_]+$/', $item['icon'])
+        || !is_string($item['url']) || !filter_var($item['url'], FILTER_VALIDATE_URL)
+        || !preg_match('~^https://~', $item['url'])) {
         throw new RuntimeException('Invalid equipment record.');
       }
     } elseif (!is_array($item) || !isset($item['id'], $item['name'])
@@ -90,8 +92,10 @@ try {
       <ul class="equipment-list hardware-list">
         <?php foreach ($studio[$section] as $item): ?>
           <li>
-            <svg class="icons" aria-hidden="true"><use href="/icons.svg?v=<?php echo filemtime(__DIR__ . '/icons.svg'); ?>#<?php echo htmlspecialchars($item['icon'], ENT_QUOTES, 'UTF-8'); ?>"></use></svg>
-            <span><?php echo htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+            <a href="<?php echo htmlspecialchars($item['url'], ENT_QUOTES, 'UTF-8'); ?>">
+              <svg class="icons" aria-hidden="true"><use href="/icons.svg?v=<?php echo filemtime(__DIR__ . '/icons.svg'); ?>#<?php echo htmlspecialchars($item['icon'], ENT_QUOTES, 'UTF-8'); ?>"></use></svg>
+              <span><?php echo htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+            </a>
           </li>
         <?php endforeach; ?>
       </ul>

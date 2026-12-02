@@ -273,7 +273,7 @@ footer {
   }
 
   .software-list a,
-  .hardware-list li {
+  .hardware-list a {
     align-items: center;
     display: flex;
     gap: 12px;

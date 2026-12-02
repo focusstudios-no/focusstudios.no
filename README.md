@@ -36,7 +36,9 @@ Brand names and marks belong to their respective owners.
 Traktor uses a simplified monochrome adaptation of its circular deck mark,
 referenced from the TraktorLogo.png artwork on Wikimedia Commons.
 
-Hardware records specify a `name` and a shared `icon` symbol. The Hardware page
+Hardware records specify a `name`, a shared `icon` symbol and an official HTTPS
+`url`. Each icon and equipment name link to the model's page, or to the maker's
+site (Wikipedia for defunct brands) when no model page exists. The Hardware page
 uses monochrome equipment icons from Pekosoft's master sprite.
 
 All pages include the Menu and Settings sidebars used by MC Peko and
