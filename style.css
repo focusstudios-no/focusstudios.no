@@ -266,18 +266,21 @@ footer {
     padding-left: 24px;
   }
 
-  .software-list {
+  .software-list,
+  .hardware-list {
     list-style: none;
     padding-left: 0;
   }
 
-  .software-list a {
+  .software-list a,
+  .hardware-list li {
     align-items: center;
     display: flex;
     gap: 12px;
   }
 
-  .software-list .icons {
+  .software-list .icons,
+  .hardware-list .icons {
     color: var(--white);
     flex: none;
   }

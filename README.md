@@ -36,6 +36,9 @@ Brand names and marks belong to their respective owners.
 Traktor uses a simplified monochrome adaptation of its circular deck mark,
 referenced from the TraktorLogo.png artwork on Wikimedia Commons.
 
+Hardware records specify a `name` and a shared `icon` symbol. The Hardware page
+uses monochrome equipment icons from Pekosoft's master sprite.
+
 All pages include the Menu and Settings sidebars used by MC Peko and
 Silentlab. Settings provides Dark mode, Fullscreen, Share, Background and Reset.
 Background is off by default and uses the existing studio photo. The TOC starts

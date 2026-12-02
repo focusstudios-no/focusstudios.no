@@ -16,14 +16,23 @@
     {"vendor": "Waves Audio", "name": "plugins", "icon": "waves", "url": "https://www.waves.com/plugins"}
   ],
   "hardware": [
-    "Adam A7V monitors", "Teisco Synthesizer 60F",
-    "BeyerDynamic DT 770 Pro headsets", "AEA R84 microphones",
-    "nVidia 4080 GPU", "Intel i9 computer", "Nakamichi RX-202E tape deck",
-    "Ibanez Roadstar II RB630 bass guitar", "Laney RB3 bass amplifier",
-    "NAD C 356BEE amplifier", "VintageDesign DMP MK2 preamp",
-    "Tube-Tech CL 1B compressors", "Traktor Kontrol S4 MK3 controller",
-    "Huawei ZQE-CBA screen", "LG 65EG screen", "Epson ET2850 printer",
-    "Bowers & Wilkins CM5 S2 speakers"
+    {"name": "Adam A7V monitors", "icon": "monitor"},
+    {"name": "Teisco Synthesizer 60F", "icon": "piano"},
+    {"name": "BeyerDynamic DT 770 Pro headsets", "icon": "headphones"},
+    {"name": "AEA R84 microphones", "icon": "mic"},
+    {"name": "nVidia 4080 GPU", "icon": "graphics_card"},
+    {"name": "Intel i9 computer", "icon": "cpu"},
+    {"name": "Nakamichi RX-202E tape deck", "icon": "cassette"},
+    {"name": "Ibanez Roadstar II RB630 bass guitar", "icon": "bass_guitar"},
+    {"name": "Laney RB3 bass amplifier", "icon": "bass_amplifier"},
+    {"name": "NAD C 356BEE amplifier", "icon": "amplifier"},
+    {"name": "VintageDesign DMP MK2 preamp", "icon": "amplifier"},
+    {"name": "Tube-Tech CL 1B compressors", "icon": "compressor"},
+    {"name": "Traktor Kontrol S4 MK3 controller", "icon": "dj_controller"},
+    {"name": "Huawei ZQE-CBA screen", "icon": "display"},
+    {"name": "LG 65EG screen", "icon": "display"},
+    {"name": "Epson ET2850 printer", "icon": "printer"},
+    {"name": "Bowers & Wilkins CM5 S2 speakers", "icon": "speaker"}
   ],
   "artists": [
     {"id": "mc-peko", "name": "MC Peko", "url": "https://peko.net"},

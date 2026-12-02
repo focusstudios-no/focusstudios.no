@@ -27,7 +27,9 @@ try {
         throw new RuntimeException('Invalid software record.');
       }
     } elseif ($section === 'hardware') {
-      if (!is_string($item) || trim($item) === '') {
+      if (!is_array($item) || !isset($item['name'], $item['icon'])
+        || !is_string($item['name']) || trim($item['name']) === ''
+        || !is_string($item['icon']) || !preg_match('/^[a-z0-9_]+$/', $item['icon'])) {
         throw new RuntimeException('Invalid equipment record.');
       }
     } elseif (!is_array($item) || !isset($item['id'], $item['name'])
@@ -85,9 +87,12 @@ try {
         <?php endforeach; ?>
       </ul>
     <?php else: ?>
-      <ul class="equipment-list">
+      <ul class="equipment-list hardware-list">
         <?php foreach ($studio[$section] as $item): ?>
-          <li><?php echo htmlspecialchars($item, ENT_QUOTES, 'UTF-8'); ?></li>
+          <li>
+            <svg class="icons" aria-hidden="true"><use href="/icons.svg?v=<?php echo filemtime(__DIR__ . '/icons.svg'); ?>#<?php echo htmlspecialchars($item['icon'], ENT_QUOTES, 'UTF-8'); ?>"></use></svg>
+            <span><?php echo htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+          </li>
         <?php endforeach; ?>
       </ul>
     <?php endif; ?>
