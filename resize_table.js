@@ -17,7 +17,7 @@ function getTableColumnKey(header, index) {
   return header.dataset.columnKey
     || header.dataset.columnLabel
     || header.getAttribute?.('data-label')
-    || String(header.textContent || '').trim()
+    || String(header.querySelector?.('.sorttable-button')?.textContent || header.textContent || '').trim()
     || `column-${index}`;
 }
 
@@ -83,6 +83,10 @@ function setupResizableTables() {
 
     const getVisibleHeaders = () => [...table.querySelectorAll('thead th')]
       .filter((header) => getComputedStyle(header).display !== 'none');
+    const preservesColumnWidth = (header) => header.dataset.columnPreserveWidth === 'true';
+    const isOverviewTable = table.classList.contains('overview-table');
+    const manuallyResizedHeaders = new Set();
+    let headerObserver;
     let resizingHeader = null;
     let startX = 0;
     let startWidth = 0;
@@ -124,6 +128,36 @@ function setupResizableTables() {
       if (totalWidth > 0) table.style.width = `${Math.max(totalWidth, getMinimumTableWidth())}px`;
     };
 
+    const fitTableColumns = (headers, savedWidths, minimumTableWidth) => {
+      if (!isOverviewTable && !isUpdatesTable()) return;
+
+      const widths = headers.map((header, index) => {
+        const savedWidth = Number(savedWidths[getTableColumnKey(header, index)]);
+        if (preservesColumnWidth(header) || manuallyResizedHeaders.has(header)
+          || (Number.isFinite(savedWidth) && savedWidth > 0)) return 0;
+
+        let overflow = header.scrollWidth - header.clientWidth;
+        if (isOverviewTable) {
+          for (const row of table.rows) {
+            const cell = row.cells[header.cellIndex];
+            if (cell) overflow = Math.max(overflow, cell.scrollWidth - cell.clientWidth);
+          }
+        }
+        return overflow > 0 ? Math.ceil(header.getBoundingClientRect().width) + overflow : 0;
+      });
+
+      if (!widths.some(width => width > 0)) return;
+      widths.forEach((width, index) => {
+        if (width <= 0) return;
+        const header = headers[index];
+        header.dataset.columnWidth = String(width);
+        header.dataset.defaultColumnWidth = String(Math.max(Number(header.dataset.defaultColumnWidth) || 0, width));
+        header.style.width = `${width}px`;
+      });
+      const fittedWidth = headers.reduce((width, header) => width + Number(header.dataset.columnWidth || 0), 0);
+      table.style.width = `${Math.max(fittedWidth, minimumTableWidth)}px`;
+    };
+
     const syncColumnWidths = () => {
       if (resizingHeader || table.classList.contains('table-cards')) return;
 
@@ -153,8 +187,19 @@ function setupResizableTables() {
       const minimumTableWidth = getMinimumTableWidth();
       if (previousMinimumTableWidth > 0 && minimumTableWidth > 0
         && minimumTableWidth !== previousMinimumTableWidth) {
-        const scale = minimumTableWidth / previousMinimumTableWidth;
-        headers.forEach((header) => {
+        const flexibleHeaders = headers.filter((header) => !preservesColumnWidth(header));
+        const preservedWidth = headers.filter(preservesColumnWidth)
+          .reduce((width, header) => width + Number(header.dataset.columnWidth || 0), 0);
+        const minimumFlexibleWidth = TABLE_COLUMN_MIN_WIDTH * flexibleHeaders.length;
+        const previousWidth = isOverviewTable
+          ? Math.max(previousMinimumTableWidth, totalWidth) : previousMinimumTableWidth;
+        const nextWidth = isOverviewTable && minimumTableWidth > previousMinimumTableWidth
+          ? Math.max(minimumTableWidth, totalWidth) : minimumTableWidth;
+        const scale = preservedWidth > 0
+          ? Math.max(minimumFlexibleWidth, nextWidth - preservedWidth)
+            / Math.max(1, minimumFlexibleWidth, previousWidth - preservedWidth)
+          : nextWidth / previousWidth;
+        flexibleHeaders.forEach((header) => {
           header.dataset.columnWidth = String(Number(header.dataset.columnWidth) * scale);
           header.dataset.defaultColumnWidth = String(Number(header.dataset.defaultColumnWidth) * scale);
           header.style.width = `${header.dataset.columnWidth}px`;
@@ -177,6 +222,9 @@ function setupResizableTables() {
         syncedWidth = updatesWidth;
       }
       if (syncedWidth > 0) table.style.width = `${Math.max(syncedWidth, minimumTableWidth)}px`;
+      fitTableColumns(headers, savedWidths, minimumTableWidth);
+      // These style changes are already synchronized.
+      headerObserver?.takeRecords();
     };
 
     const finishResize = () => {
@@ -226,6 +274,7 @@ function setupResizableTables() {
     const reset = () => {
       finishResize();
       clearSavedTableColumnWidths(table);
+      manuallyResizedHeaders.clear();
       previousMinimumTableWidth = 0;
       table.classList.remove('resizable-columns');
       table.style.removeProperty('width');
@@ -246,6 +295,7 @@ function setupResizableTables() {
       const defaultWidth = Number(header.dataset.defaultColumnWidth);
       if (!Number.isFinite(defaultWidth) || defaultWidth <= 0) return;
 
+      manuallyResizedHeaders.delete(header);
       const currentWidth = header.getBoundingClientRect().width;
       header.dataset.columnWidth = String(defaultWidth);
       header.style.width = `${defaultWidth}px`;
@@ -346,6 +396,7 @@ function setupResizableTables() {
       }
 
       if (resizeMoved) {
+        manuallyResizedHeaders.add(header);
         fillUpdatesTableWidth(header);
         saveTableColumnWidths(table);
         finishResize();
@@ -368,6 +419,7 @@ function setupResizableTables() {
       const header = resizingHeader;
       const changed = Boolean(header && resizeMoved);
       if (changed) {
+        manuallyResizedHeaders.add(header);
         fillUpdatesTableWidth(header);
         saveTableColumnWidths(table);
       }
@@ -377,6 +429,7 @@ function setupResizableTables() {
       const header = resizingHeader;
       const changed = Boolean(header && resizeMoved);
       if (changed) {
+        manuallyResizedHeaders.add(header);
         fillUpdatesTableWidth(header);
         saveTableColumnWidths(table);
       }
@@ -422,10 +475,10 @@ function setupResizableTables() {
       defaultsAreFinalized = true;
     });
 
-    const observer = new MutationObserver(() => {
+    headerObserver = new MutationObserver(() => {
       window.requestAnimationFrame(syncColumnWidths);
     });
-    observer.observe(table.tHead, {
+    headerObserver.observe(table.tHead, {
       attributes: true,
       attributeFilter: ['style'],
       childList: true,

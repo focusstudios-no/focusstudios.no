@@ -61,18 +61,18 @@ $escape = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UT
       <a href="/updates?page=<?php echo $page === $pages ? 1 : $page + 1; ?>" aria-label="Next updates" title="Next updates"><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right"></use></svg></a>
     </nav>
     <div class="updates-scroll">
-      <table>
-        <thead><tr><th scope="col">Title</th><th scope="col">Date</th><th scope="col">Number</th><th scope="col">Commit</th></tr></thead>
+      <table class="sortable">
+        <thead><tr><th scope="col" class="sorttable_alpha">Title</th><th scope="col" class="sorttable_numeric">Date</th><th scope="col" class="sorttable_numeric">Number</th><th scope="col" class="sorttable_alpha">Commit</th></tr></thead>
         <tbody>
         <?php if ($unavailable): ?>
           <tr><td colspan="4">Updates unavailable</td></tr>
         <?php elseif (!$pageRuns): ?>
           <tr><td colspan="4">No updates available</td></tr>
         <?php else: ?>
-          <?php foreach ($pageRuns as $index => $run): ?>
+          <?php foreach ($pageRuns as $index => $run): $timestamp = strtotime($run['created_at']); ?>
             <tr>
               <td><a href="<?php echo $escape($repository . '/commit/' . $run['head_sha']); ?>" target="_blank" rel="noopener noreferrer"><?php echo $escape($run['display_title']); ?></a></td>
-              <td><time datetime="<?php echo $escape($run['created_at']); ?>"><?php echo gmdate('d-m-Y H:i', strtotime($run['created_at'])); ?></time></td>
+              <td sorttable_customkey="<?php echo $timestamp; ?>"><time datetime="<?php echo $escape($run['created_at']); ?>"><?php echo gmdate('d-m-Y H:i', $timestamp); ?></time></td>
               <td><?php echo $total - ($page - 1) * $perPage - $index; ?></td>
               <td><?php echo $escape(substr($run['head_sha'], 0, 7)); ?></td>
             </tr>

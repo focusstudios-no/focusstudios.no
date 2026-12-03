@@ -16,7 +16,7 @@
 */
 
 
-var stIsIE = /*@cc_on!@*/false;
+var stTextCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 sorttable = {
   init: function() {
@@ -89,53 +89,34 @@ sorttable = {
         // make it clickable to sort
         headrow[i].sorttable_columnindex = i;
         headrow[i].sorttable_tbody = table.tBodies[0];
+        headrow[i].sorttable_label = headrow[i].textContent.replace(/^\s+|\s+$/g, '');
+        var sortButton = document.createElement('button');
+        sortButton.type = 'button';
+        sortButton.className = 'sorttable-button';
+        sortButton.title = 'Sort by ' + headrow[i].sorttable_label;
+        sortButton.setAttribute('aria-label', sortButton.title);
+        while (headrow[i].firstChild) {
+          sortButton.appendChild(headrow[i].firstChild);
+        }
+        headrow[i].appendChild(sortButton);
         dean_addEvent(headrow[i],"click", sorttable.innerSortFunction = function(e) {
 
           if (this.className.search(/\bsorttable_sorted\b/) != -1) {
             // if we're already sorted by this column, just
             // reverse the table, which is quicker
             sorttable.reverse(this.sorttable_tbody);
-            this.className = this.className.replace('sorttable_sorted',
-                                                    'sorttable_sorted_reverse');
-            this.removeChild(document.getElementById('sorttable_sortfwdind'));
-            sortrevind = document.createElement('span');
-            sortrevind.id = "sorttable_sortrevind";
-            sortrevind.innerHTML = stIsIE ? '&nbsp<font face="webdings">5</font>' : '&nbsp;&#x25B4;';
-            this.appendChild(sortrevind);
+            sorttable.setSortIndicator(this, false);
             return;
           }
           if (this.className.search(/\bsorttable_sorted_reverse\b/) != -1) {
             // if we're already sorted by this column in reverse, just
             // re-reverse the table, which is quicker
             sorttable.reverse(this.sorttable_tbody);
-            this.className = this.className.replace('sorttable_sorted_reverse',
-                                                    'sorttable_sorted');
-            this.removeChild(document.getElementById('sorttable_sortrevind'));
-            sortfwdind = document.createElement('span');
-            sortfwdind.id = "sorttable_sortfwdind";
-            sortfwdind.innerHTML = stIsIE ? '&nbsp<font face="webdings">6</font>' : '&nbsp;&#x25BE;';
-            this.appendChild(sortfwdind);
+            sorttable.setSortIndicator(this, true);
             return;
           }
 
-          // remove sorttable_sorted classes
-          theadrow = this.parentNode;
-          forEach(theadrow.childNodes, function(cell) {
-            if (cell.nodeType == 1) { // an element
-              cell.className = cell.className.replace('sorttable_sorted_reverse','');
-              cell.className = cell.className.replace('sorttable_sorted','');
-            }
-          });
-          sortfwdind = document.getElementById('sorttable_sortfwdind');
-          if (sortfwdind) { sortfwdind.parentNode.removeChild(sortfwdind); }
-          sortrevind = document.getElementById('sorttable_sortrevind');
-          if (sortrevind) { sortrevind.parentNode.removeChild(sortrevind); }
-
-          this.className += ' sorttable_sorted';
-          sortfwdind = document.createElement('span');
-          sortfwdind.id = "sorttable_sortfwdind";
-          sortfwdind.innerHTML = stIsIE ? '&nbsp<font face="webdings">6</font>' : '&nbsp;&#x25BE;';
-          this.appendChild(sortfwdind);
+          sorttable.setSortIndicator(this, true);
 
           // build an array to sort. This is a Schwartzian transform thing,
           // i.e., we "decorate" each row with the actual sort key,
@@ -161,6 +142,29 @@ sorttable = {
         });
       }
     }
+  },
+
+  setSortIndicator: function(header, ascending) {
+    var cells = header.parentNode.cells;
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i];
+      cell.className = cell.className.replace(/\bsorttable_sorted(?:_reverse)?\b/g, '').trim();
+      cell.removeAttribute('aria-sort');
+      var oldIndicator = cell.querySelector('.sorttable-indicator');
+      if (oldIndicator) cell.removeChild(oldIndicator);
+      var button = cell.querySelector('.sorttable-button');
+      if (button) button.setAttribute('aria-label', 'Sort by ' + cell.sorttable_label);
+    }
+
+    var direction = ascending ? 'ascending' : 'descending';
+    header.className += ascending ? ' sorttable_sorted' : ' sorttable_sorted_reverse';
+    header.setAttribute('aria-sort', direction);
+    header.querySelector('.sorttable-button').setAttribute('aria-label', 'Sort by ' + header.sorttable_label + ', currently ' + direction);
+    var indicator = document.createElement('span');
+    indicator.className = 'sorttable-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.textContent = ascending ? ' \u25be' : ' \u25b4';
+    header.appendChild(indicator);
   },
 
   guessType: function(table, column) {
@@ -266,9 +270,7 @@ sorttable = {
     return aa-bb;
   },
   sort_alpha: function(a,b) {
-    if (a[0]==b[0]) return 0;
-    if (a[0]<b[0]) return -1;
-    return 1;
+    return stTextCollator.compare(a[0], b[0]);
   },
   sort_ddmm: function(a,b) {
     mtch = a[0].match(sorttable.DATE_RE);
@@ -366,7 +368,7 @@ if (/WebKit/i.test(navigator.userAgent)) { // sniff
 }
 
 /* for other browsers */
-window.onload = sorttable.init;
+dean_addEvent(window, "load", sorttable.init);
 
 // written by Dean Edwards, 2005
 // with input from Tino Zijdel, Matthias Miller, Diego Perini

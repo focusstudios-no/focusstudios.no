@@ -91,6 +91,10 @@ video {
   margin: 0 auto 16px;
 }
 
+.studio-intro {
+  margin-bottom: 16px;
+}
+
 .home > .standard,
 .home > footer {
   margin: 16px auto 0;
@@ -337,6 +341,25 @@ table tbody tr:hover {
   background: var(--grey1);
 }
 
+table.sortable th:has(> .sorttable-button) {
+  cursor: pointer;
+}
+
+.sorttable-button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: inherit;
+  font: inherit;
+  padding: 0;
+  text-align: inherit;
+}
+
+.sorttable-button:focus-visible {
+  outline: 2px solid var(--color1);
+  outline-offset: 2px;
+}
+
 table.resizable-columns {
   position: relative;
   max-width: none;
@@ -506,3 +529,4 @@ table.resizable-columns td.column-resizing {
   .invert-colors .settings-panel .settings-toggle { filter: none; }
   .invert-colors body > img:not([src$=".svg"]),
   .invert-colors body > :not(.top-heading) img:not([src$=".svg"]) { filter: invert(1) hue-rotate(180deg); }
+  .invert-colors body > :not(.top-heading) img.overview-logo { filter: none; }

@@ -3,7 +3,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
 
-test('section pages show a separate heading with their navigation icon', () => {
+test('section pages show their navigation icon and a view cycle button in the heading', () => {
   const root = path.resolve(__dirname, '..', '..');
   for (const [file, heading, icon] of [
     ['software.php', 'Software', 'display'],
@@ -14,7 +14,12 @@ test('section pages show a separate heading with their navigation icon', () => {
       '$_SERVER["DOCUMENT_ROOT"] = $argv[1]; require $argv[1] . "/" . $argv[2];',
       root, file], { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, new RegExp(`<div class="top-line">\\s*<svg[^>]*><use href="/icons\\.svg#${icon}"></use></svg>\\s*<h1>${heading}</h1>\\s*<svg[^>]*><use href="/icons\\.svg#${icon}"></use></svg>\\s*</div>`), file);
+    const bar = result.stdout.match(/<div class="top-line">([\s\S]*?)<\/form>\s*<\/div>/);
+    assert.ok(bar, file);
+    assert.match(bar[1], new RegExp(`<use href="/icons\\.svg#${icon}">`), file);
+    assert.match(bar[1], new RegExp(`<h1[^>]*>${heading}</h1>`), file);
+    assert.match(bar[1], /<button\b[^>]*name="view" value="list"[^>]*data-overview-toggle/, file);
+    assert.match(bar[1], /<use href="\/icons\.svg#view_grid">/, file);
     assert.equal((result.stdout.match(/<h1\b/g) || []).length, 1, file);
   }
 });

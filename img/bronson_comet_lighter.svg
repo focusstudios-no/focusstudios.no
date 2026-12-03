@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 49 360 34">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+        font-size: 28.3465px;
+      }
+
+      .cls-3 {
+        font-family: CourierNewPSMT, 'Courier New', monospace;
+      }
+
+      .cls-4 {
+        font-family: CourierNewPS-BoldMT, 'Courier New', monospace;
+        font-weight: 700;
+      }
+    </style>
+  </defs>
+  <g id="ARTWORK">
+    <text class="cls-1" transform="translate(37.544 73.211)"><tspan class="cls-4" x="0" y="0">b</tspan><tspan class="cls-3" x="17.0107" y="0">ronson </tspan><tspan class="cls-4" x="136.085" y="0">c</tspan><tspan class="cls-3" x="153.0957" y="0">omet </tspan><tspan class="cls-4" x="238.1489" y="0">l</tspan><tspan class="cls-3" x="255.1597" y="0">ighter</tspan></text>
+  </g>
+</svg>

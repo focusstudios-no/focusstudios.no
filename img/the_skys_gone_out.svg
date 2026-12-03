@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <polygon class="cls-1" points="260 80 180 80 180 60 260 60 260 40 160 40 160 100 240 100 240 120 160 120 160 140 260 140 260 80"/>
+  <path class="cls-1" d="M0,0v300h300V0H0ZM280,280H20V20h260V280Z"/>
+  <polygon class="cls-1" points="140 200 80 200 80 220 120 220 120 240 60 240 60 180 140 180 140 160 40 160 40 260 140 260 140 200"/>
+  <path class="cls-1" d="M260,160h-100v100h100V160ZM240,240h-60v-60h60V240Z"/>
+  <polygon class="cls-1" points="80 140 100 140 100 60 140 60 140 40 40 40 40 60 80 60 80 140"/>
+</svg>

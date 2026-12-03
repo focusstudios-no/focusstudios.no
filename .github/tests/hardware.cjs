@@ -13,7 +13,7 @@ test('Hardware links each equipment item and its sprite icon to an external page
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /Studio information could not be loaded/);
 
-  const list = result.stdout.match(/<ul class="equipment-list hardware-list">([\s\S]*?)<\/ul>/);
+  const list = result.stdout.match(/<ul\b[^>]*class="equipment-list hardware-list overview-items"[^>]*>([\s\S]*?)<\/ul>/);
   assert.ok(list);
   const items = [...list[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
   assert.equal(items.length, records.length);
