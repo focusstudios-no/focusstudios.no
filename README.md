@@ -50,12 +50,13 @@ band icon. SVG logos use transparent backgrounds and artwork-width viewBoxes.
 Software, Hardware and Artists each introduce the page above their shared Grid,
 List and Table views. One button in
 the heading's right corner shows the current view and cycles to the next one
-in that order. Grid uses icon cards, List uses compact rows, and Table shows
-the available fields with a dedicated icon column and resizable columns. The
-icon column keeps its width when the available space changes. Heading and
-content edges align without an outer padded frame;
-Grid, List and Table borders are 4px; table views keep visible left and right
-outer borders while horizontally scrolling.
+in that order. Grid uses icon cards, List uses compact icon-and-text links in
+responsive columns on a black background, and Table shows the available fields
+with a dedicated icon column and resizable columns. The icon column keeps its
+width when the available space changes. Heading and content edges align without
+an outer padded frame;
+Grid and Table borders are 4px; List has no frame or row dividers.
+Table views keep visible left and right outer borders while horizontally scrolling.
 Use a text-column heading to sort, and activate it again to reverse the order;
 the heading buttons also support Enter and Space. The icon column is not
 sortable. Sorting the Updates table affects the currently displayed page of
