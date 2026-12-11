@@ -165,6 +165,19 @@ function resetSettings() {
       .forEach((key) => localStorage.removeItem?.(key));
   }
 
+  const url = new URL(window.location.href);
+  if (/^\/(software|hardware|artists)(?:\.php)?\/?$/.test(url.pathname) && url.searchParams.has('view')) {
+    url.searchParams.delete('view');
+    window.location.replace(url.href);
+    return;
+  }
+  if (/^\/releases_list(?:\.php)?\/?$/.test(url.pathname)) {
+    url.pathname = '/releases_grid';
+    url.searchParams.delete('view');
+    window.location.replace(url.href);
+    return;
+  }
+
   if (typeof window.location.reload === 'function') window.location.reload();
   else window.location.replace?.(window.location.href);
 }

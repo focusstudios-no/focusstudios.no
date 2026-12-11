@@ -5,7 +5,7 @@ $canonicalUrl = $canonicalUrl ?? ('https://focusstudios.no' . $canonicalPath);
 $pageTitleMap = [
     'release.php' => 'Release',
     'releases_grid.php' => 'Releases',
-    'releases_details.php' => 'Releases',
+    'releases_list.php' => 'Releases',
 ];
 $pageName = $pageTitleMap[basename($_SERVER['SCRIPT_NAME'] ?? '')] ?? '';
 $pageTitle = $pageTitle ?? ($pageName !== '' ? 'Focus Studios - ' . $pageName : 'Focus Studios');

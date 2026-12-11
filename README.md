@@ -3,7 +3,7 @@
 The Focus Studios music and visuals website.
 
 Public pages use extensionless URLs, including `/software`, `/hardware`,
-`/artists`, `/release`, `/releases_grid` and `/releases_details`. `.htaccess`
+`/artists`, `/release`, `/releases_grid` and `/releases_list`. `.htaccess`
 permanently redirects old PHP URLs and preserves query strings.
 
 Software, Hardware and Artists have separate pages. The front page retains
@@ -14,7 +14,7 @@ are stored in `data/studio.json`. Only verified artist website links are
 included. The original studio introduction, address, floor plan, release
 pages and artwork are retained.
 
-On phones, release artwork fills the page width in both Grid and Details.
+On phones, release artwork fills the page width in both Grid and List.
 Desktop thumbnail sizes and layouts remain unchanged.
 
 Software records specify `vendor`, `name`, a short typical `use`, a shared
