@@ -102,7 +102,7 @@ if (file_exists('releases_photos/' . $releases . '.png')) {
 
     ?>
 
-    <div class="black">
+    <div class="black content-frame">
         <br>
         <br>
         <?php

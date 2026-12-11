@@ -87,7 +87,7 @@ try {
         </button>
       </form>
     </div>
-    <div class="studio-intro standard colored justifyText centerOnMediumScreen">
+    <div class="studio-intro standard colored justifyText centerOnMediumScreen content-frame">
       <?php echo $escape($sectionIntro); ?>
     </div>
     <div class="studio-section standard colored"<?php if ($studio !== null): ?> data-overview-content<?php endif; ?>>

@@ -9,7 +9,7 @@
 
 <?php require($_SERVER['DOCUMENT_ROOT'] . "/releases_toc.php"); ?>
 
-<div class="standard colored">
+<div class="standard colored content-frame">
   <?php
   $artistFiles = glob('releases/*.txt'); // Get text files from folder
   ?>
