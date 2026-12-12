@@ -15,10 +15,7 @@ body {
   text-align: center;
 }
 
-h1 {
-  font-size: 36px;
-  font-weight: bold;
-}
+
 
 a {
   text-decoration: none;
@@ -290,7 +287,6 @@ footer {
   }
 
   .artist-list h2 {
-    font-size: 24px;
     margin: 0;
   }
 
