@@ -2,6 +2,8 @@
 
 The Focus Studios music and visuals website.
 
+Use Arial for website text, with a generic sans-serif fallback.
+
 Public pages use extensionless URLs, including `/software`, `/hardware`,
 `/artists`, `/release`, `/releases_grid` and `/releases_list`. `.htaccess`
 permanently redirects old PHP URLs and preserves query strings.
