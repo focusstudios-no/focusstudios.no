@@ -118,17 +118,18 @@ function createResizableTable(containerWidth = 400, minimumWidth = 0, preservedF
       constructor(callback) { resize = callback; }
       observe(element) { assert.equal(element, table.parentElement); }
     },
-    getComputedStyle: () => ({ display: 'table-cell', minWidth: `${minimumWidth}px` }),
+    getComputedStyle: (element) => ({ display: options.hiddenColumns?.includes(headers.indexOf(element)) ? 'none' : 'table-cell', minWidth: `${minimumWidth}px` }),
     setTimeout: callback => frames.push(callback)
   };
-  if (options.savedWidths) {
-    let stored = JSON.stringify(options.savedWidths);
-    context.localStorage = {
-      getItem: () => stored,
-      setItem: (key, value) => { stored = value; },
-      removeItem: () => { stored = null; }
-    };
-  }
+  const storageKey = 'site.table-column-widths.v1:/:table-0';
+  const stored = new Map();
+  if (options.savedWidths) stored.set(storageKey, JSON.stringify(options.savedWidths));
+  if (options.lastResized) stored.set(storageKey + ':last-resized', options.lastResized);
+  context.localStorage = {
+    getItem: key => stored.get(key) ?? null,
+    setItem: (key, value) => { stored.set(key, value); },
+    removeItem: key => { stored.delete(key); }
+  };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'resize_table.js'), 'utf8'), context);
   flushFrames();
   const event = (clientX, options = {}) => ({
@@ -138,8 +139,10 @@ function createResizableTable(containerWidth = 400, minimumWidth = 0, preservedF
   return {
     headers, data, table, handlers, event,
     savedWidths() {
-      return JSON.parse(context.localStorage.getItem('') || '{}');
+      return JSON.parse(context.localStorage.getItem(storageKey) || '{}');
     },
+    lastResized() { return context.localStorage.getItem(storageKey + ':last-resized'); },
+    reset() { window.TableControls.reset(); flushFrames(); },
     resize(width) {
       containerWidth = width;
       resize();
@@ -237,18 +240,78 @@ test('icon columns can be resized, saved, restored and reset', () => {
   assert.equal(restored.savedWidths()['column-0'], undefined);
 });
 
-test('container resizing preserves dragged proportions and adapts double-click defaults', () => {
+test('container resizing preserves the dragged column and expands only the other column', () => {
   const state = createResizableTable();
   state.handlers.pointerdown(state.event(199));
   state.handlers.pointermove(state.event(259));
   state.handlers.pointerup(state.event(259));
   state.resize(800);
-  assert.equal(Number.parseFloat(state.table.style.width), 920);
-  assert.equal(Number(state.headers[0].dataset.columnWidth), 520);
-  assert.equal(Number(state.headers[1].dataset.columnWidth), 400);
-  state.handlers.dblclick(state.event(state.headers[0].getBoundingClientRect().right - 1));
   assert.equal(Number.parseFloat(state.table.style.width), 800);
-  assert.equal(Number(state.headers[0].dataset.columnWidth), 400);
+  assert.equal(Number(state.headers[0].dataset.columnWidth), 260);
+  assert.equal(Number(state.headers[1].dataset.columnWidth), 540);
+  assert.equal(state.lastResized(), 'column-0');
+  state.resize(400);
+  assert.equal(Number.parseFloat(state.table.style.width), 460);
+  assert.equal(state.headers[0].style.width, '260px');
+  state.reset();
+  assert.equal(Number.parseFloat(state.table.style.width), 400);
+  assert.equal(state.headers[0].style.width, '200px');
+  assert.deepEqual(state.savedWidths(), {});
+  assert.equal(state.lastResized(), null);
+});
+
+test('shrinking a column fills only the remaining deficit and keeps the selected width after reload', () => {
+  for (const options of [{}, { updates: true }]) {
+    const state = createResizableTable(400, 0, 0, options);
+    state.handlers.pointerdown(state.event(199));
+    state.handlers.pointermove(state.event(79));
+    assert.equal(state.headers[0].style.width, '80px');
+    assert.equal(state.headers[1].style.width, '320px');
+    assert.equal(state.table.style.width, '400px');
+    state.handlers.pointermove(state.event(239));
+    assert.equal(state.headers[0].style.width, '240px');
+    assert.equal(state.headers[1].style.width, '200px');
+    assert.equal(state.table.style.width, '440px');
+    state.handlers.pointermove(state.event(79));
+    state.handlers.pointerup(state.event(79));
+    assert.equal(state.headers[0].style.width, '80px');
+    assert.equal(state.lastResized(), 'column-0');
+    assert.deepEqual(state.savedWidths(), { 'column-0': 80, 'column-1': 320 });
+    const restored = createResizableTable(400, 0, 0, {
+      ...options, savedWidths: state.savedWidths(), lastResized: state.lastResized()
+    });
+    restored.resize(800);
+    assert.equal(restored.headers[0].style.width, '80px');
+    assert.equal(restored.headers[1].style.width, '720px');
+    assert.equal(restored.table.style.width, '800px');
+    restored.mutate();
+    restored.handlers.tableviewchange();
+    assert.equal(restored.headers[0].style.width, '80px');
+    restored.handlers.dblclick(restored.event(79));
+    assert.equal(restored.lastResized(), null);
+    assert.equal(restored.savedWidths()['column-0'], undefined);
+  }
+});
+
+test('manual narrowing still honors an authored minimum wider than the viewport', () => {
+  const state = createResizableTable(400, 700);
+  state.handlers.pointerdown(state.event(349));
+  state.handlers.pointermove(state.event(49));
+  state.handlers.pointerup(state.event(49));
+  assert.equal(state.headers[0].style.width, '50px');
+  assert.equal(state.headers[1].style.width, '650px');
+  assert.equal(state.table.style.width, '700px');
+});
+
+test('a sole visible column remains full width when dragged smaller', () => {
+  const state = createResizableTable(400, 0, 0, { hiddenColumns: [1] });
+  state.handlers.pointerdown(state.event(state.headers[0].getBoundingClientRect().right - 1));
+  state.handlers.pointermove(state.event(49));
+  state.handlers.pointerup(state.event(49));
+  assert.equal(state.headers[0].style.width, '400px');
+  assert.equal(state.table.style.width, '400px');
+  state.resize(800);
+  assert.equal(state.headers[0].style.width, '800px');
 });
 
 test('overview columns fit single-line content across container sizes', () => {
@@ -276,6 +339,20 @@ test('overview content fitting respects saved and manually resized columns', () 
   assert.equal(state.headers[1].style.width, '200px');
   state.handlers.dblclick(state.event(199, { target: state.headers[1] }));
   assert.equal(state.headers[1].style.width, '600px');
+});
+
+test('regular Reset re-enables overview content fitting after a custom width', () => {
+  const state = createResizableTable(400, 0, 0, { overviewContentWidths: [200, 600] });
+  state.handlers.pointerdown(state.event(599, { target: state.headers[1] }));
+  state.handlers.pointermove(state.event(199, { target: state.headers[1] }));
+  state.handlers.pointerup(state.event(199, { target: state.headers[1] }));
+  assert.equal(state.headers[1].style.width, '200px');
+  state.mutate();
+  assert.equal(state.headers[1].style.width, '200px');
+  state.reset();
+  assert.equal(state.headers[1].style.width, '600px');
+  assert.equal(state.lastResized(), null);
+  assert.deepEqual(state.savedWidths(), {});
 });
 
 test('Updates headings fit sort indicators without overriding saved widths', () => {
@@ -313,11 +390,12 @@ test('saved Updates widths settle after heading changes in wider containers', ()
     updates: true,
     headerLabels: ['Title', 'Date'],
     savedWidths: { Title: 100, Date: 100 },
+    lastResized: 'Title',
     observeStyleMutations: true
   });
   state.mutate();
-  assert.equal(state.headers[0].style.width, '300px');
-  assert.equal(state.headers[1].style.width, '100px');
+  assert.equal(state.headers[0].style.width, '100px');
+  assert.equal(state.headers[1].style.width, '300px');
 });
 
 test('touch resize respects minimum widths and cancellation removes the guide', () => {
